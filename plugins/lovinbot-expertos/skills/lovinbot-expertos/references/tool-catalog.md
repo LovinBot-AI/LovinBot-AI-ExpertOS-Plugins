@@ -140,6 +140,20 @@ _Live writes. Items: `id, target {type,id,title,url}, rating, body, photos, auth
 - `pin_review(review_id, pinned)` — published 4–5★ with text only (`not_pinnable`), max 3 (`featured_full`).
 - `set_review_visibility(review_id, status 'hidden'|'published', confirm?)` — hiding needs `confirm=true` ⚠ and unpins.
 
+## Blog
+_Needs the Blog app. Same rules as the admin Blog screens; post JSON = `id, slug, title, subtitle, cover_url, topic, tags, access, offer_product_ids, quick_answer, content_html, faq, seo_title, seo_description, status, effective_status 'draft'|'scheduled'|'published', published_at, hidden, deleted_at, comments_enabled, toc_enabled, agent_knowledge, agent_quote, external_ai, related_mode, related_post_ids, word_count, reading_minutes` (no editor JSON)._
+- `list_blog_posts(status? 'all'|'draft'|'scheduled'|'published', q?, topic?, limit? ≤100, offset?)` — cards + `total`, `topics`, `status_counts`; `q` ignores accents.
+- `get_blog_post(post_id)` — full post incl. `content_html`.
+- `create_blog_post(title, content_html, action? 'save_draft'|'publish'|'schedule', publish_at?, subtitle?, slug?, cover_url?, topic?, tags? ≤8, access? 'public'|'members'|'paid', offer_product_ids?, quick_answer? ≤320, faq? [{q,a}], seo_title?, seo_description?, comments_enabled?, toc_enabled?, agent_knowledge?, agent_quote?, external_ai?, related_mode? 'auto'|'manual', related_post_ids?)` — body HTML is sanitized (no scripts); `slug` is automatic when empty; `access` defaults to the Blog setting. Publishing needs a 3+ character title and a body; `paid` needs `offer_product_ids` (`paid_needs_offer`); `schedule` needs a future `publish_at` (`publish_at_required` / `publish_at_past`).
+- `update_blog_post(post_id, …same fields…)` — only sent fields change (`tags: []` clears); status and publish date stay.
+- `publish_blog_post(post_id, publish_at?)` — live now, or scheduled when `publish_at` is given; an already public post keeps its date.
+- `unpublish_blog_post(post_id)` — back to draft, publish date cleared.
+- `set_blog_post_hidden(post_id, hidden)` — hide / show without changing the status.
+- `delete_blog_post(post_id, confirm)` ⚠ — soft delete; `restore_blog_post(post_id)` brings it back (slug may get a `-2` suffix).
+- `get_blog_settings()`, `update_blog_settings(default_access?, comment_policy? 'on'|'review'|'off', author_box?, related_post_ids?, related_product_ids?, related_skill_pack_ids?)` — related lists ≤3 each and must exist; live at once.
+- `get_blog_stats()` — last 30 days: `views, read_ends, read_end_pct, unlock_pct, published, pending, top[]`.
+- **Flags:** `agent_knowledge=false` hides a post from learners' AI agents entirely; on, the buyer Skills MCP serves it (`list_posts`, `search_posts`, `get_post`) with the same paywall as the website: a reader who cannot read gets `teaser_text` + unlock offers, never the full text. `agent_quote=true` adds `url` + `citation_allowed=true`; false = background knowledge only. `external_ai` is not used by MCP.
+
 ## Analytics & Orders (read-only)
 _`get_funnel_analytics` needs Funnels; the three order tools need Sales._
 - `get_funnel_analytics(funnel_id, start_date?, end_date?)` — window capped at 31 days.
