@@ -5,6 +5,8 @@ Read tools and content-config tools run freely. Output mirrors the admin REST sc
 
 Tools of an app that is switched off in **Admin › Apps** (or paused because a required app is off) are hidden from the tool list and refused on call with `"<App> is off for this workspace. Turn it on in Admin › Apps."`. Core tools (media, leads, skill packs, GitHub installations, site homepage SEO) are always available. A tool needs the same app(s) as its admin screen: course SEO = Courses; funnel email templates and `get_funnel_analytics` = Funnels; funnel orders (`funnel_orders_summary`, `list_funnel_orders`, `get_funnel_order`) = Sales; broadcasts = Funnels **and** Email (both must be on).
 
+**Plan limits.** Write tools can be refused by the workspace's plan. `[code: plan_limit_reached]` (409; `limit_key`, `limit`, `used`, `plan`) means a quota is full: `courses` (`publish_course`), `skill_packs` / `digital_products` (`create_product`, `update_product` deliverable), `funnels` (`set_funnel_status` to published), `members`, `paid_students` (`enroll_course_students`, `enroll_course_leads`, `publish_course`), `campaign_emails_month` (`send_broadcast`, schedule, retry) and `storage_bytes` (`upload_media`). `[code: plan_feature_locked]` (403; `feature_key`, `required_plan`) means the plan lacks a feature: `private_repo` (`connect_skill_pack_repo`, `sync_skill_pack`), `sepay` (payment accounts, funnel payment pin), `studio_layout`. `[code: course_not_published]` (409) means a funnel or product would sell a draft course (`set_funnel_status`, `update_product`): publish the course first. An app locked by the plan is hidden and refused with `"<App> is not included in this workspace's plan."` (public pages and checkout keep running). Explain these to the operator (upgrade the plan or free a slot); never retry or work around them.
+
 ## Products
 - `list_products(kind?)` — list with totals; `kind` = `course`|`skill_pack`|`external`. Each product: id, name, description, base_price, `deliverable` ({type, id, title, slug} or null), `kind`.
 - `get_product(product_id)` — one product incl. its deliverable.
@@ -94,12 +96,14 @@ Automatic (transactional) emails the platform sends for the workspace: to the ex
 
 ## Broadcasts
 _Funnel campaigns: needs Funnels and Email._
-- `list_broadcasts(funnel_id)`, `get_broadcast(cid)`, `create_broadcast(funnel_id, …)`, `update_broadcast(cid, …)`.
+- `list_broadcasts(funnel_id)`, `get_broadcast(cid)`, `create_broadcast(funnel_id, …)`, `update_broadcast(cid, …)`. Funnel broadcasts are always funnel-only: an `audience_config` with `origins` containing `signup` is rejected (account signups are mailed from the admin global broadcast, not via MCP).
 - `send_broadcast(cid, confirm)` ⚠ — real dispatch to the audience. Requires a verified sending domain (Email → Sending); otherwise returns code `email_sending_not_connected` (409). Scheduled campaigns wait while no sending domain is verified and resume once it is. Suppressed recipients and send-time limits are not reported in this response.
 
 ## Leads (read-only)
-- `list_leads(funnel_id?, status?, email?, converted?, created_from?, created_to?, …)`.
-- `export_leads(…same filters…)` — returns CSV text; deliver to the operator only.
+- `list_leads(origin?, funnel_id?, status?, email?, converted?, created_from?, created_to?, …)` — rows carry `origin` (`funnel`|`signup`), `has_account`, `email_verified` (null = no account) and `account_source` (`self_signup`|`google`|`fulfilment`, signup rows only).
+- `export_leads(…same filters…)` — returns CSV text (adds `origin`, `email_verified`, `has_account` columns); deliver to the operator only.
+- `origin` defaults to `funnel` (leads captured by funnels). `signup` = registered members who have not bought or enrolled yet (no funnel; funnel/status filters do not apply to them); `all` = both. Signup rows are not buyers: do not report them as leads from a funnel.
+- Leads over the plan's lead limit come back masked (`masked: true`, email `a***@domain`, name/phone null) and never match an `email` search.
 
 ## Discounts
 - `list_discounts(…)`, `get_discount(discount_id)` — includes scopes + default owners.
@@ -199,7 +203,7 @@ Automations (mechanism 1):
 Campaigns (mechanism 2) — lifecycle create → preview → confirm → send:
 - `list_gift_campaigns()`, `get_gift_campaign(campaign_id)`.
 - `create_gift_campaign(name, gift_ids?, email_*?, account_email_*?, audience_config?, scheduled_at?)`, `update_gift_campaign(campaign_id, …)` (draft only).
-- `preview_gift_audience(campaign_id? | gift_ids? + audience_config?)` — recipient breakdown `{matched, already_granted, will_receive, sample}`.
+- `preview_gift_audience(campaign_id? | gift_ids? + audience_config?)` — recipient breakdown `{matched, already_granted, will_receive, sample}`. `audience_config` also takes `origins` (default `["funnel"]`; add `"signup"` for registered members with no purchase/enrolment) and `include_unverified` (default false: signup accounts with an unverified email are skipped). Funnel/status/product/utm filters apply to funnel rows only.
 - `confirm_gift_campaign(campaign_id)` — freeze recipient snapshot into send jobs.
 - `send_gift_campaign(campaign_id, scheduled_at?)` — send now or schedule (ISO with +07:00).
 - `cancel_gift_campaign(campaign_id)`, `retry_gift_campaign(campaign_id)`, `gift_campaign_stats(campaign_id, failed_page?, failed_size?)`.
@@ -246,8 +250,8 @@ _Needs Courses. Mirrors admin course Settings › Certificate._
 ## Course students & enrollment
 - `list_course_students(course_id, page?, page_size?, email?)` — read-only; current students (buyers) with learning progress; `email` is a substring filter.
 - `enroll_course_students(course_id, students, confirm)` ⚠ — bulk-enroll by email; `students` = list of `{email, name?, phone?}`. Creates a learner account when missing (sends credentials), grants active access (idempotent), sends onboarding email. Returns a summary + per-email results (`created_account` | `enrolled` | `already_enrolled` | `failed`).
-- `preview_course_lead_audience(course_id, funnel_ids, statuses)` — read-only; preview leads across multiple funnels + statuses (`subscribed`|`lead`|`purchased`) that would be enrolled — each with email, funnel, `has_account`, `already_enrolled`. Creates/sends nothing.
-- `enroll_course_leads(course_id, funnel_ids, statuses, confirm)` ⚠ — enroll matching leads (skips already-enrolled) from the given funnels/statuses; same account-resolution + onboarding-email behavior as `enroll_course_students`. Capped at 500. Preview first with `preview_course_lead_audience`.
+- `preview_course_lead_audience(course_id, funnel_ids, statuses, origins?)` — read-only; preview leads across multiple funnels + statuses (`subscribed`|`lead`|`purchased`) that would be enrolled — each with email, funnel, `has_account`, `already_enrolled`. Creates/sends nothing.
+- `enroll_course_leads(course_id, funnel_ids, statuses, confirm, origins?)` ⚠ — enroll matching leads (skips already-enrolled) from the given funnels/statuses; same account-resolution + onboarding-email behavior as `enroll_course_students`. `origins` defaults to `["funnel"]`; `"signup"` adds registered members who have not bought or enrolled (unverified accounts included, funnel_ids/statuses do not filter them). Capped at 500. Preview first with `preview_course_lead_audience`.
 - `unenroll_course_student(course_id, user_id, confirm)` ⚠ — soft-drop a student from the course (keeps history, sends no email); idempotent, returns state `dropped` | `already_dropped` | `not_enrolled`.
 
 ## Skill packs (standalone catalog)

@@ -180,7 +180,13 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   undo with restore_blog_post); `set_blog_post_hidden` and `unpublish_blog_post` are reversible.
 - **Read-only reporting:** `get_funnel_analytics`, `funnel_orders_summary`,
   `list_funnel_orders`, `list_leads` (never mutate during a report).
+- **Signup leads:** `list_leads` / `export_leads` default to `origin=funnel`. `origin=signup`
+  (or `all`) also returns registered members with no purchase or enrolment (`has_account`,
+  `email_verified`). Pass `origins` to the course-lead and gift audience tools only when the
+  operator asks; unverified signup emails stay excluded from gift sends unless
+  `include_unverified=true`.
 - **Email sending gate:** campaign and gift sends need a verified sending domain (Email → Sending); otherwise the tool returns code `email_sending_not_connected` (409). Tool errors end with `[code: …]`. Test sends can also return `recipient_suppressed` (422) or `daily_limit_reached` (429): explain them to the operator, never retry. Funnel transactional emails (receipts, login emails, funnel test sends) fall back to the platform sender.
+- **Plan limits:** write tools may return `[code: plan_limit_reached]` (409, with `limit_key`/`limit`/`used`), `[code: plan_feature_locked]` (403, with `feature_key`/`required_plan`) or `[code: course_not_published]` (409); an app locked by the plan answers "not included in this workspace's plan". Tell the operator which limit or plan is needed; never retry or loop.
 
 Detailed tool reference: `references/tool-catalog.md`.
 
