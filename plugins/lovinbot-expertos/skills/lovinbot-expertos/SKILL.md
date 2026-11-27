@@ -137,7 +137,9 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   `warnings[]`. The course then shows as "Coming soon" on the site until a payment account (SePay or manual bank transfer) is set up:
   tell the operator and offer to set it up at `/admin/sales/payment-accounts`.
 - **Course page content (expert course page):** `update_course` also takes `includes` / `outcomes`
-  (≤10 short strings, ≤160 chars; shown as "Bạn nhận được" / "Sau khoá học bạn sẽ"), `faqs`
+  (≤10 items, ≤160 chars; shown as "Bạn nhận được" / "Sau khoá học bạn sẽ"): `includes` rows are `{icon, text}`
+  (icon one of `check`, `circle-play`, `file-text`, `users`, `plug-zap`, `infinity`, `list-checks`, `crown`, `refresh-cw`, `headphones`;
+  a plain string = `check` icon; `get_course` returns objects), `outcomes` are plain strings; `faqs`
   (≤12 `{q, a}`), `gallery_urls` (≤6 http(s) image URLs) and `sale_ends_at` (ISO datetime with an offset, e.g. `2026-11-10T23:59:00+07:00`; no offset = UTC; needs
   `discount_percent>0` and `sale_price>0`; after it the course is charged `original_price` and the
   countdown disappears). A list replaces the stored one and `[]` clears it; to remove `sale_ends_at`

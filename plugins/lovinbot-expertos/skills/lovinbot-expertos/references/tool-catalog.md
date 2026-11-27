@@ -218,9 +218,9 @@ Grant tracking / audit:
   draft snapshot; use before publishing. Does not change publish status.
 
 ## Courses
-- `list_courses(status?, category_id?)`, `get_course(course_id)` (returns `includes`, `outcomes`, `faqs`, `gallery_urls`, `sale_ends_at`, `sale_active`).
+- `list_courses(status?, category_id?)`, `get_course(course_id)` (returns `includes` as `{icon, text}` objects, `outcomes`, `faqs`, `gallery_urls`, `sale_ends_at`, `sale_active`).
 - `create_course(title, level, slug?, category_id?, thumbnail_url?, description?, short_description?, …, sale_price?, discount_percent?)` — starts `draft`. To sell it, set it as a product's deliverable.
-- `update_course(course_id, …subset…, includes?, outcomes?, faqs?, gallery_urls?, sale_ends_at?)` — does NOT change status; use `publish_course`/`set_course_status`. Expert-page content: `includes`/`outcomes` = list of ≤10 strings (≤160 chars each), `faqs` = list of ≤12 `{q (≤200), a (≤1000)}`, `gallery_urls` = ≤6 http(s) URLs, `sale_ends_at` = ISO datetime (requires `discount_percent>0` and `sale_price>0`; after it the course is charged `original_price`). Lists are trimmed, blanks dropped, `[]` clears; `discount_percent=0` clears `sale_ends_at`.
+- `update_course(course_id, …subset…, includes?, outcomes?, faqs?, gallery_urls?, sale_ends_at?)` — does NOT change status; use `publish_course`/`set_course_status`. Expert-page content: `includes` = list of ≤10 `{icon, text}` (icon one of `check`, `circle-play`, `file-text`, `users`, `plug-zap`, `infinity`, `list-checks`, `crown`, `refresh-cw`, `headphones`; a plain string = `check` icon; text ≤160 chars), `outcomes` = list of ≤10 strings (≤160 chars each), `faqs` = list of ≤12 `{q (≤200), a (≤1000)}`, `gallery_urls` = ≤6 http(s) URLs, `sale_ends_at` = ISO datetime (requires `discount_percent>0` and `sale_price>0`; after it the course is charged `original_price`). Lists are trimmed, blanks dropped, `[]` clears; `discount_percent=0` clears `sale_ends_at`.
 - `delete_course(course_id, confirm, force?)` ⚠ — permanent. Blocked if learners are enrolled (`deliverable_has_learners` — archive instead, no override). Blocked while a published funnel sells it (`deliverable_on_sale`) unless `force=true`, which also switches those products to external.
 
 ## Course categories
