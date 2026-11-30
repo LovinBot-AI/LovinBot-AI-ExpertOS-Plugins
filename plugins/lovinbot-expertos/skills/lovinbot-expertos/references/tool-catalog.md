@@ -17,8 +17,8 @@ Tools of an app that is switched off in **Admin › Apps** (or paused because a 
 ## Funnels
 - `list_funnels(product_id?, status?)` — list with totals.
 - `get_funnel(funnel_id)` — full funnel incl. checkout/success config + variables.
-- `create_funnel(product_id, title, slug, currency?, zalo_link?, type?)` — starts `draft`. `type` is `standard` (default) or `record_workshop`.
-- `update_funnel(funnel_id, title?, slug?, currency?, zalo_link?, checkout_config?, success_config?, variables?, variables_meta?)` — refreshes landing cache. `checkout_config` is replaced whole (read `get_funnel` first): `template` (`split-hero`|`header-band`|`order-sidebar`), `section_max_width` (880|1024|1200), `headline`, `message`, `custom_html`, `use_custom_html` (bool — off keeps the HTML but shows headline/message), `pay_minutes` (15|30|60, default 15).
+- `create_funnel(product_id, title, slug, zalo_link?, type?)` — starts `draft`. `type` is `standard` (default) or `record_workshop`.
+- `update_funnel(funnel_id, title?, slug?, zalo_link?, checkout_config?, success_config?, variables?, variables_meta?)` — refreshes landing cache. `checkout_config` is replaced whole (read `get_funnel` first): `template` (`split-hero`|`header-band`|`order-sidebar`), `section_max_width` (880|1024|1200), `headline`, `message`, `custom_html`, `use_custom_html` (bool — off keeps the HTML but shows headline/message), `pay_minutes` (15|30|60, default 15).
 - `clone_funnel_tool(funnel_id, slug, title?)` — deep copy into a new draft funnel.
 - `set_funnel_status(funnel_id, status, confirm)` ⚠ — publish/unpublish.
 - `delete_funnel(funnel_id, confirm)` ⚠ — permanent.
