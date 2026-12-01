@@ -17,51 +17,11 @@ Tools of an app that is switched off in **Admin › Apps** (or paused because a 
 ## Funnels
 - `list_funnels(product_id?, status?)` — list with totals.
 - `get_funnel(funnel_id)` — full funnel incl. checkout/success config + variables.
-- `create_funnel(product_id, title, slug, currency?, zalo_link?, type?)` — starts `draft`. `type` is `standard` (default) or `record_workshop`.
-- `update_funnel(funnel_id, title?, slug?, currency?, zalo_link?, checkout_config?, success_config?, variables?, variables_meta?)` — refreshes landing cache. `checkout_config` is replaced whole (read `get_funnel` first): `template` (`split-hero`|`header-band`|`order-sidebar`), `section_max_width` (880|1024|1200), `headline`, `message`, `custom_html`, `use_custom_html` (bool — off keeps the HTML but shows headline/message), `pay_minutes` (15|30|60, default 15).
+- `create_funnel(product_id, title, slug, zalo_link?)` — starts `draft`.
+- `update_funnel(funnel_id, title?, slug?, zalo_link?, checkout_config?, success_config?, variables?, variables_meta?)` — refreshes landing cache. `checkout_config` is replaced whole (read `get_funnel` first): `template` (`split-hero`|`header-band`|`order-sidebar`), `section_max_width` (880|1024|1200), `headline`, `message`, `custom_html`, `use_custom_html` (bool — off keeps the HTML but shows headline/message), `pay_minutes` (15|30|60, default 15).
 - `clone_funnel_tool(funnel_id, slug, title?)` — deep copy into a new draft funnel.
 - `set_funnel_status(funnel_id, status, confirm)` ⚠ — publish/unpublish.
 - `delete_funnel(funnel_id, confirm)` ⚠ — permanent.
-
-## Record workshop gated content
-
-Funnels created with `type: "record_workshop"` gate their landing content behind a
-purchase check. The video ids / doc urls live server-side and are only released to
-emails that match the access rule — they are never rendered into the landing HTML.
-
-- `get_funnel_gated_content(funnel_id)` — read the current rule + resources
-- `update_funnel_gated_content(funnel_id, enabled, source_funnel_ids, allowed_statuses, resources, min_amount_vnd?, include_self?, expires_at?, deny_message?, fallback_enabled?, fallback_statuses?, fallback_resources?, fallback_message?)` — full replace
-- `test_funnel_gated_access(funnel_id, email)` — dry-run the rule for one email
-- `list_content_unlock_attempts(funnel_id, email?, tier?, limit?, offset?)` — the audit
-  trail: who tried, what tier they got, why they were refused. Newest first; `summary`
-  counts every attempt on the funnel and ignores the filters. Start here for
-  "I paid but cannot watch".
-
-`allowed_statuses` accepts `subscribed`, `lead`, `purchased`. A lead counts as
-`purchased` when it has a SUCCESS funnel order above `min_amount_vnd` (default
-10.000 VND) on one of `source_funnel_ids`.
-
-### Preview tier (optional)
-
-`fallback_*` gives visitors who FAIL the paid rule a second, separate set of
-resources instead of a flat refusal — a teaser, or the same recording if you
-repeat the value. It reuses `source_funnel_ids` and `include_self`; only the
-statuses differ, and a status listed in both is always taken by the paid rule
-first (so the preview never fires for it).
-
-`update_funnel_gated_content` is a **full replace**: read the current config with
-`get_funnel_gated_content` and pass every field back, or an omitted argument (the
-preview tier, the expiry, the deny message) silently resets to its default.
-
-`test_funnel_gated_access` returns `tier`: `full` | `preview` | `none`. Only
-`full` sets `granted: true` — a preview is audited as not granted, so counts of
-paid access stay accurate.
-
-Warning: turning on `include_self` together with `subscribed` in
-`allowed_statuses` disables the paid gate — the unlock endpoint creates a
-`subscribed` lead on the gated funnel before evaluating, so everyone who submits
-the form would pass. The same pair in `fallback_statuses` is fine and is exactly
-how you say "anyone who fills the form gets the preview".
 
 ## Landing & SEO
 - `get_landing(funnel_id)`, `update_landing_seo(funnel_id, …)`.
