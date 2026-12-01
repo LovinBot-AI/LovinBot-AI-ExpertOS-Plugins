@@ -167,8 +167,8 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   subject: narrow screens trim the cover around that point. If you cannot process images, upload
   the original as is, set the focal point, and tell the operator they can fine-tune the crop in
   **Admin › My site › Expert profile**. Never invent `url` fields (the server fills them from the id).
-- **Lesson banner and files:** a lesson `banner_url` is shown at **16:10** (store 1280×800 JPEG, minimum
-  640×400; thumbnails crop to the centre). Check the source size with `list_media`; crop it yourself
+- **Lesson banner and files:** a lesson `banner_url` is shown at **16:9** (store 1280×720 JPEG, minimum
+  640×360; thumbnails crop to the centre). Check the source size with `list_media`; crop it yourself
   when you can (like the cover photo above), then `upload_media(filename, base64_data=…)` and pass the
   returned url. To host an outside image use `upload_media(url=…)`. A lesson `pdf_url` can be any
   public https PDF: the server copies it into the course storage. Downloadable files or links go in
