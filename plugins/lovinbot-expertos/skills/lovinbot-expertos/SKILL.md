@@ -33,9 +33,6 @@ landing sections, SEO, checkout/success config, variables, email templates, broa
 campaigns, discounts (incl. scope + defaults), media library, capture token, **lucky-draw
 events** (events, prizes, participants, live spin/winners, registration token), **gifts**
 (gift packages, auto-grant automations, one-off campaigns, grant tracking/resend),
-**record-workshop gated content** (access rule + protected video/doc resources for
-`type='record_workshop'` funnels, an optional free-preview tier for visitors who
-fail that rule, plus a per-email dry-run),
 **read-only** leads / analytics / orders, unpublished landing preview, and **course
 authoring**: courses (CRUD) + categories, curriculum (sections + lessons), publish
 readiness + publish + status, **course certificates** (on/off, rule, template, language, signer), and **student enrollment** (list current students,
