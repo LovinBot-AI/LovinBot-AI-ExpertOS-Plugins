@@ -174,10 +174,13 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   public https PDF: the server copies it into the course storage. Downloadable files or links go in
   the lesson's files tab with `add_lesson_material` (`as_link=true` for an external link); never use
   a material for the banner.
-- **Lesson transcript:** `create_lesson` / `update_lesson` take `transcript_text` (plain text, max 200000
+- **Lesson transcript:** `create_lesson` / `update_lesson` take `transcript_text` (text, max 200000
   chars; `""` clears it). It is what the learner's AI agent reads for the lesson (buyer MCP
-  `get_lesson`); learners never see it on the page. Responses only carry `has_transcript`, never the
-  text. Paste the expert's transcript as is; do not summarise it or wrap it in HTML.
+  `get_lesson`); learners never see it on the page. Responses only carry `has_transcript`; read the
+  text with `get_lesson_transcript(lesson_id, transcript_offset?)` (pages of 40000 chars, follow
+  `transcript_next_offset`). Paste the expert's transcript as is; do not summarise it or wrap it in
+  HTML. For video lessons keep the timestamps: SRT / VTT is stored as sent, or use one line per cue
+  `[hh:mm:ss] text` (what the admin file upload produces).
 - **Moderate reviews:** list_reviews(filter='no_reply') → reply_to_review(review_id, body) (plain
   text, polite, in the reviewer's language). Pin only 4–5★ reviews with text (max 3; unpin one first).
   Hiding (`set_review_visibility(status='hidden', confirm=true)`) also unpins; nothing is deleted.
