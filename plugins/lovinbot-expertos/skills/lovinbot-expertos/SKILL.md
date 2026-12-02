@@ -156,10 +156,10 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   publish_expert_profile(version, confirm=true). Each write returns a new `version`; always pass the
   latest one. A section you send replaces the stored one, so copy it from the draft and change only
   the fields asked for. Write profile text in the operator's language (Vietnamese for the public page).
-- **Cover photo / avatar (you crop, the server does not):** the page shows the cover at **5:2**
-  (store 1600×640) and the avatar as a **1:1** circle (store 800×800). Check the source size
+- **Cover photo / avatar (you crop, the server does not):** the page shows the cover at **21:8**
+  (store 1680×640) and the avatar as a **1:1** circle (store 800×800). Check the source size
   (`list_media` items carry `width`/`height`). If it is not already the right ratio and you can run
-  code (Python + Pillow, ImageMagick, …), crop it yourself: pick the largest 5:2 / 1:1 box that keeps
+  code (Python + Pillow, ImageMagick, …), crop it yourself: pick the largest 21:8 / 1:1 box that keeps
   the subject (a face sits in the upper-middle third, never cut the head), resize to the target
   size, save as JPEG/WebP, then `upload_media(filename, base64_data=…)` and pass the new asset id as
   `identity.cover.media_id` / `identity.avatar.media_id` (avatar `mode='photo'`). Leave `crop` and

@@ -89,7 +89,7 @@ _Funnel campaigns: needs Funnels and Email._
 _Draft → publish, optimistic `version` (stale → `version_conflict`: re-read and retry). Writes return the admin view: `version`, `draft`, `changed_sections`, `published_at`, `agent`, `strength {done,total,percent,next[]}`, `counts {placeholders, waiting_reply}`, `about_url`._
 - `get_expert_profile()` — current draft (created empty on first call).
 - `update_expert_profile(version, identity?, stats?, about?, expertise?, journey?, credentials?, social?, reviews?, health?, layout?)` — each sent section REPLACES the stored one; omitted ones are kept.
-  - `identity`: `display_name` ≤40 (empty = brand name), `headline` ≤40, `working_since` (year), `role_badge` ≤24, `cover {media_id, focal_x, focal_y}`, `avatar {mode 'photo'|'face', media_id, face, ring 'brand'|'green'|'orange'|'ink'}`. Images = media-library ids, pre-cropped by you: cover 5:2 (1600×640), avatar 1:1 (800×800); `url`, `crop`, `original_media_id` are server-managed.
+  - `identity`: `display_name` ≤40 (empty = brand name), `headline` ≤40, `working_since` (year), `role_badge` ≤24, `cover {media_id, focal_x, focal_y}`, `avatar {mode 'photo'|'face', media_id, face, ring 'brand'|'green'|'orange'|'ink'}`. Images = media-library ids, pre-cropped by you: cover 21:8 (1680×640), avatar 1:1 (800×800); `url`, `crop`, `original_media_id` are server-managed.
   - `stats`: `show_rating`, `show_members`, `show_products`, `show_skills`, `hide_below` (0–1000).
   - `about`: `bio` ≤200 plain text, no URLs; `story_eyebrow` ≤40; `story_title` ≤60; `story_html` ≤2000 text chars, tags `p br strong em ul ol li a[href https|mailto]` (others stripped).
   - `expertise`: ≤6 `{name ≤30, color? 'blue'|'green'|'orange'|'red'|'ink'}` (unique names; no color = auto).
