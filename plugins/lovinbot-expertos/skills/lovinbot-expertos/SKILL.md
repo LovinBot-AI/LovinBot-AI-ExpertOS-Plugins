@@ -175,7 +175,9 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   `upload_media(filename, base64_data=…)` first when you can read its bytes (shrink it first if needed:
   base64 rides inside the MCP request, capped at 4 MB, about a 3 MB file). Only when it is still too
   large or you cannot read it, tell the operator why in one short sentence, then call
-  `open_media_uploader`. No attachment and no public URL → call `open_media_uploader(purpose?)` FIRST,
+  `open_media_uploader(purpose?, reason='attachment')`: the box then shows its own notice that the
+  attached image could not be sent directly, so the operator knows why to drop it again (Claude
+  Desktop / claude.ai usually do not expose chat attachments to you, so most end up here). No attachment and no public URL → call `open_media_uploader(purpose?)` FIRST,
   before offering other options. `purpose` only shows the
   ratio hint (no crop): course `thumbnail_url` / `gallery_urls` → `course_thumbnail`; lesson
   `banner_url` → `lesson_banner`; blog `cover_url`, skill pack `banner_url` → `banner` (16:9); expert
