@@ -165,6 +165,24 @@ _`get_funnel_analytics` needs Funnels; the three order tools need Sales._
 - `list_lucky_winners(event_id)` — winners incl. id, phone, email (derived from participant; empty when not collected).
 - `discard_lucky_winner(event_id, winner_id, confirm)` ⚠ — discard a winner (e.g. absent), removes the participant and frees the prize to redraw.
 
+## Zalo Automation
+Needs the Zalo Automation app (which needs Sales). Times in arguments are the workspace's local time `YYYY-MM-DDTHH:mm`; returned times are UTC. Messages ≤ 4000 chars, may use `{{event_name}}`, `{{event_time}}`, `{{event_date}}`; `media_urls` ≤ 5 media-library URLs; 1–20 groups per event.
+- `zalo_connection_status()` — `connected` | `disconnected` | `unknown`, Zalo account name, last heartbeat, failure message.
+- `list_zalo_groups()` — cached groups (`group_id`, `name`, `member_count`); `refresh_zalo_groups()` reloads them from n8n (at most once every 30 s).
+- `list_zalo_events(status?, q?)` — newest first, with `reminder_counts` per status; `status` = `draft` | `scheduled` | `cancelled`.
+- `get_zalo_event(event_id)` — event + all reminders (`id`, `reminder_key`, `reminder_kind`, `send_at_utc`, `status`, `message`, `media_urls`, `error_message`).
+- `create_zalo_event(name, event_at, group_ids)` — creates 8 draft preset reminders (T-1d, T-12h, T-3h, T-1h, T-15m, T-5m, at time, T+5m) with default texts. Nothing is sent yet.
+- `update_zalo_event(event_id, name?, event_at?, group_ids?)` — a new `event_at` moves unsent preset reminders (scheduled ones are re-registered); returns `rescheduled` and `left_draft_past`.
+- `cancel_zalo_event(event_id, confirm)` ⚠ — cancels the event and every unsent reminder.
+- `delete_zalo_event(event_id, confirm)` ⚠ — permanent; refused while a reminder is scheduled (cancel first).
+- `add_zalo_reminders(event_id, reminders)` — custom draft reminders `[{reminder_name, send_at, message, media_urls?}]`.
+- `update_zalo_reminder(job_id, message?, media_urls?, reminder_name?, send_at?)` — `reminder_name` / `send_at` for custom reminders only; a scheduled reminder whose time changes comes back as a replacement reminder with a new id.
+- `register_zalo_reminders(job_ids, confirm)` ⚠ — schedules draft/failed reminders for real sending; per-reminder `{id, ok, error}`.
+- `cancel_zalo_reminders(job_ids, confirm)` ⚠ — cancels draft/scheduled reminders; per-reminder `{id, ok, error}`.
+- `send_zalo_reminder_now(job_id, confirm, message?, media_urls?)` ⚠ — sends now to the event's groups; the old schedule is cancelled (no double send) and a new reminder is returned: check its `status` / `error_message`.
+- `send_zalo_test_message(event_id, group_id, message, media_urls?, confirm)` ⚠ — one real message to ONE group; reminders are not changed.
+- Errors end with `[code: …]` (e.g. `zalo_automation_not_connected`, `zalo_automation_n8n_unavailable`, `zalo_automation_job_in_flight`, `zalo_automation_refresh_cooldown`): explain them to the operator, never retry in a loop.
+
 ## Gifts
 Gift packages (perks + external links) delivered two ways: **automations** (auto-grant on a
 funnel trigger) and **campaigns** (one-off send to a targeted audience). A grant ledger makes

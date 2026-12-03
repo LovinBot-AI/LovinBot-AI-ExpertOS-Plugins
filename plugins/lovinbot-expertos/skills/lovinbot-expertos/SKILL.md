@@ -46,6 +46,7 @@ layout; draft → publish) and **moderates learner reviews** (list, reply, pin u
 It also manages the **Blog**: long posts written as HTML (draft, publish now or schedule, hide, soft-delete / restore), the per-post access (public, members, paid with an unlock offer) and AI-agent flags, the Blog settings and last-30-day stats.
 It also **turns the automatic emails on or off** per workspace (new order, new student, weekly summary, order confirmation, study reminder…: `list_notification_settings`, `update_notification_setting`).
 It also lets you **write and publish the student emails** (order confirmation, enrollment, study reminder, course update, verify email, password reset): `list_notification_emails`, `get_notification_email_template`, `save_notification_email_draft`, `publish_notification_email`. Save a draft first; publish it only after the operator agrees (`confirm=true`). The operator can also review and publish it in **Admin › Email › Notifications**.
+It also runs **Zalo Automation**: reminder messages posted to the operator's Zalo groups through the workspace's own n8n (connection status, cached group list, reminder events with 8 preset reminders plus custom reminders, schedule / cancel / send now / test send).
 
 It does **NOT** handle: payment processing (beyond course price fields), issuing or revoking a single
 learner's certificate, user accounts, infrastructure, or anything outside the funnel/course admin domain. If
@@ -60,7 +61,7 @@ called: `"<App> is off for this workspace. Turn it on in Admin › Apps."` Do no
 around it; tell the operator which app to turn on. Media, leads, skill packs, GitHub
 connection, **expert profile**, **review moderation** and **site homepage SEO** tools are core and always available. A tool follows the same
 app as the matching admin screen, so a module can span apps: course SEO needs Courses; funnel email
-templates and per-funnel analytics need Funnels; funnel orders need Sales; **blog tools need the Blog app**; **funnel broadcasts need
+templates and per-funnel analytics need Funnels; funnel orders need Sales; **blog tools need the Blog app**; **Zalo Automation tools need the Zalo Automation app** (which needs Sales); **funnel broadcasts need
 two apps, Funnels and Email** (both must be on; the refusal names the first one that is off). The tool
 list can change after the operator switches an app, so re-list tools instead of relying on a cached list.
 
@@ -224,6 +225,15 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   the post (a locked post gives them the teaser only); `agent_quote` lets them quote and link it;
   `external_ai` is for outside AI crawlers. `delete_blog_post` is a soft delete (`confirm=true`,
   undo with restore_blog_post); `set_blog_post_hidden` and `unpublish_blog_post` are reversible.
+- **Zalo Automation reminders:** `zalo_connection_status` first; when it is not `connected`, tell the
+  operator to log in to Zalo on their n8n (Admin › Zalo Automation) and stop. `list_zalo_groups`
+  (`refresh_zalo_groups` if a group is missing) → `create_zalo_event(name, event_at, group_ids)` (event_at
+  is the workspace's local time `YYYY-MM-DDTHH:mm`; it creates 8 draft preset reminders with default texts) →
+  edit texts with `update_zalo_reminder`, add extra times with `add_zalo_reminders` → show the
+  operator the reminders → (on approval) `register_zalo_reminders(job_ids, confirm=true)`. Nothing reaches
+  Zalo before that. `send_zalo_reminder_now` and `send_zalo_test_message` post a real message right
+  away: confirm each one with the operator first. Texts may use `{{event_name}}`, `{{event_time}}`,
+  `{{event_date}}`; images are media-library URLs (≤5). Returned times are UTC.
 - **Read-only reporting:** `get_funnel_analytics`, `funnel_orders_summary`,
   `list_funnel_orders`, `list_leads` (never mutate during a report).
 - **Signup leads:** `list_leads` / `export_leads` default to `origin=funnel`. `origin=signup`
