@@ -36,6 +36,7 @@ _Course SEO needs Courses; site SEO is core (always available)._
 - `update_course_seo(course_id, …)` — update course SEO fields (empty string clears; omitting leaves unchanged); returns raw + resolved metadata. Prompts: `seo_audit_course`.
 - `get_site_seo()` — read raw SEO fields + resolved metadata for the root site homepage.
 - `update_site_seo(…)` — update root site homepage SEO fields (empty string clears; omitting leaves unchanged); returns raw + resolved metadata. Prompts: `seo_setup_site`.
+- SEO images (course, site, landing): `og_image_url` / `twitter_image_url` 1.91:1 (1200×630), `favicon_url` 1:1 (e.g. 512×512). Operator's own image → `open_media_uploader(purpose='og_image' | 'favicon')`, then pass the returned `url`.
 
 
 ## Variables
@@ -82,14 +83,16 @@ _Funnel campaigns: needs Funnels and Email._
 
 ## Media
 - `list_media(kind?, search?, page?, page_size?)` — newest first; items carry `width`/`height` (px, null for legacy uploads).
-- `upload_media(filename, url? | base64_data?)` — upload from a URL or base64; jpg/png/webp/gif ≤ 15 MB, must be a valid image (else 400). `url` must be public https (fetched server-side; private/internal addresses, redirects to them, non-image content or oversize → refused with a download error). Returns the asset incl. `width`/`height`. To host an outside image as a lesson banner: `upload_media(url=…)`, then pass the returned `url` as `banner_url`.
+- `upload_media(filename, url? | base64_data?)` — upload from a URL or base64; jpg/png/webp/gif ≤ 15 MB, must be a valid image (else 400). `url` must be public https (fetched server-side; private/internal addresses, redirects to them, non-image content or oversize → refused with a download error). Returns the asset incl. `width`/`height`. To host an outside image as a lesson banner: `upload_media(url=…)`, then pass the returned `url` as `banner_url`. `base64_data` travels inside the MCP request (capped at 4 MB, about a 3 MB file): shrink first.
+- `open_media_uploader(purpose?)` — shows the in-chat upload box (MCP Apps; Claude, ChatGPT): the operator picks/drags up to 10 images from their computer, the browser shrinks each (≤ 2560 px, ~2 MB) and stores it; the box then posts one chat message `name → media_id, url, WxH` in pick order (none → `list_media`). `purpose` = `course_thumbnail` | `lesson_banner` | `banner` (16:9; blog cover, skill pack banner) | `cover` (21:8) | `avatar` (1:1) | `og_image` (1.91:1, 1200×630; OG/Twitter image) | `favicon` (1:1), ratio hint only. Call it FIRST whenever the operator wants their own image and gave no public URL and attached none. An image attached in chat goes to `upload_media(base64_data=…)` first; the box only when it is still too large (> ~3 MB after shrinking) or unreadable, after telling the operator why. Clients without MCP Apps get fallback text: use `upload_media`.
+- `upload_media_from_widget(filename, base64_data)` — app-only (`_meta.ui.visibility=["app"]`): called by the upload box, hidden from the model. Never call it.
 - `delete_media(asset_id, confirm)` ⚠.
 
 ## Expert profile (core)
 _Draft → publish, optimistic `version` (stale → `version_conflict`: re-read and retry). Writes return the admin view: `version`, `draft`, `changed_sections`, `published_at`, `agent`, `strength {done,total,percent,next[]}`, `counts {placeholders, waiting_reply}`, `about_url`._
 - `get_expert_profile()` — current draft (created empty on first call).
 - `update_expert_profile(version, identity?, stats?, about?, expertise?, journey?, credentials?, social?, reviews?, health?, layout?)` — each sent section REPLACES the stored one; omitted ones are kept.
-  - `identity`: `display_name` ≤40 (empty = brand name), `headline` ≤40, `working_since` (year), `role_badge` ≤24, `cover {media_id, focal_x, focal_y}`, `avatar {mode 'photo'|'face', media_id, face, ring 'brand'|'green'|'orange'|'ink'}`. Images = media-library ids, pre-cropped by you: cover 21:8 (1680×640), avatar 1:1 (800×800); `url`, `crop`, `original_media_id` are server-managed.
+  - `identity`: `display_name` ≤40 (empty = brand name), `headline` ≤40, `working_since` (year), `role_badge` ≤24, `cover {media_id, focal_x, focal_y}`, `avatar {mode 'photo'|'face', media_id, face, ring 'brand'|'green'|'orange'|'ink'}`. Images = media-library ids, pre-cropped by you: cover 21:8 (1680×640), avatar 1:1 (800×800); `url`, `crop`, `original_media_id` are server-managed. Operator's own photo → `open_media_uploader(purpose='cover'|'avatar')` first.
   - `stats`: `show_rating`, `show_members`, `show_products`, `show_skills`, `hide_below` (0–1000).
   - `about`: `bio` ≤200 plain text, no URLs; `story_eyebrow` ≤40; `story_title` ≤60; `story_html` ≤2000 text chars, tags `p br strong em ul ol li a[href https|mailto]` (others stripped).
   - `expertise`: ≤6 `{name ≤30, color? 'blue'|'green'|'orange'|'red'|'ink'}` (unique names; no color = auto).
@@ -115,7 +118,7 @@ _Live writes. Items: `id, target {type,id,title,url}, rating, body, photos, auth
 _Needs the Blog app. Same rules as the admin Blog screens; post JSON = `id, slug, title, subtitle, cover_url, topic, tags, access, offer_product_ids, quick_answer, content_html, faq, seo_title, seo_description, status, effective_status 'draft'|'scheduled'|'published', published_at, hidden, deleted_at, comments_enabled, toc_enabled, agent_knowledge, agent_quote, external_ai, related_mode, related_post_ids, word_count, reading_minutes` (no editor JSON)._
 - `list_blog_posts(status? 'all'|'draft'|'scheduled'|'published', q?, topic?, limit? ≤100, offset?)` — cards + `total`, `topics`, `status_counts`; `q` ignores accents.
 - `get_blog_post(post_id)` — full post incl. `content_html`.
-- `create_blog_post(title, content_html, action? 'save_draft'|'publish'|'schedule', publish_at?, subtitle?, slug?, cover_url?, topic?, tags? ≤8, access? 'public'|'members'|'paid', offer_product_ids?, quick_answer? ≤320, faq? [{q,a}], seo_title?, seo_description?, comments_enabled?, toc_enabled?, agent_knowledge?, agent_quote?, external_ai?, related_mode? 'auto'|'manual', related_post_ids?)` — body HTML is sanitized (no scripts); `slug` is automatic when empty; `access` defaults to the Blog setting. Publishing needs a 3+ character title and a body; `paid` needs `offer_product_ids` (`paid_needs_offer`); `schedule` needs a future `publish_at` (`publish_at_required` / `publish_at_past`).
+- `create_blog_post(title, content_html, action? 'save_draft'|'publish'|'schedule', publish_at?, subtitle?, slug?, cover_url?, topic?, tags? ≤8, access? 'public'|'members'|'paid', offer_product_ids?, quick_answer? ≤320, faq? [{q,a}], seo_title?, seo_description?, comments_enabled?, toc_enabled?, agent_knowledge?, agent_quote?, external_ai?, related_mode? 'auto'|'manual', related_post_ids?)` — body HTML is sanitized (no scripts); `slug` is automatic when empty; `access` defaults to the Blog setting. Publishing needs a 3+ character title and a body; `paid` needs `offer_product_ids` (`paid_needs_offer`); `schedule` needs a future `publish_at` (`publish_at_required` / `publish_at_past`). `cover_url` 16:9 (1280×720); own image → `open_media_uploader(purpose='banner')`.
 - `update_blog_post(post_id, …same fields…)` — only sent fields change (`tags: []` clears); status and publish date stay.
 - `publish_blog_post(post_id, publish_at?)` — live now, or scheduled when `publish_at` is given; an already public post keeps its date.
 - `unpublish_blog_post(post_id)` — back to draft, publish date cleared.
@@ -138,7 +141,7 @@ _`get_funnel_analytics` needs Funnels; the three order tools need Sales._
 ## Lucky draw
 - `list_lucky_events(funnel_id?)` — events with participant/winner counts.
 - `get_lucky_event(event_id)` — full event incl. form schema.
-- `create_lucky_event(funnel_id, title, slug?, form_schema?, name_field_key?, success_config?, display_config?)` — starts `draft`; `form_schema` is a list of field dicts; one short_text field is the display name.
+- `create_lucky_event(funnel_id, title, slug?, form_schema?, name_field_key?, success_config?, display_config?)` — starts `draft`; `form_schema` is a list of field dicts; one short_text field is the display name. A form field's `image_url` is an https image URL; own image → `open_media_uploader`.
 - `update_lucky_event(event_id, …)` — re-validates the form schema.
 - `set_lucky_event_status(event_id, action)` — `open` / `lock` registration.
 - `delete_lucky_event(event_id, confirm)` ⚠ — removes prizes/participants/winners too.
@@ -240,7 +243,7 @@ flagged unservable.
 **Catalog** (independent of any funnel):
 - `list_skill_packs(status?)` — read-only; catalog packs newest-first.
 - `get_skill_pack(skill_pack_id)` — read-only; metadata + non-secret repo connection (provider, repo, ref, root_path, connected, synced sha/time, items_count). Never returns credentials.
-- `create_skill_pack(title, description?, banner_url?, status?)` — creates an empty pack, not sold by any product yet.
+- `create_skill_pack(title, description?, banner_url?, status?)` — creates an empty pack, not sold by any product yet. `banner_url` 16:9 (1280×720); own image → `open_media_uploader(purpose='banner')`.
 - `update_skill_pack(skill_pack_id, title?, description?, banner_url?, status?)` — `status='archived'` keeps buyers' access but does NOT stop funnel sales; unpublish the funnels that still sell the pack to stop selling.
 - `delete_skill_pack(skill_pack_id, confirm, force?)` ⚠ — blocked if any buyer owns it (`deliverable_has_learners` — archive instead, no override); blocked while a published funnel sells it (`deliverable_on_sale`) unless `force=true`, which also switches those products to external.
 - `list_github_installations(include_repos?)` — read-only; GitHub accounts connected to the workspace: `{installation_id, account_login, account_type, status, repos_count, repos_synced_at, packs_using, repos?}`; `include_repos=true` adds the allowed `full_name` list. MCP cannot install or refresh access: the admin connects GitHub once in **Settings › GitHub accounts** (browser). A repo missing from the list → admin uses "Refresh repository access" there.
