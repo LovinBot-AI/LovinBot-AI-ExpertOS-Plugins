@@ -45,7 +45,7 @@ identity, cover + avatar, story, expertise, journey, credentials, social links, 
 layout; draft → publish) and **moderates learner reviews** (list, reply, pin up to 3, hide / show).
 It also manages the **Blog**: long posts written as HTML (draft, publish now or schedule, hide, soft-delete / restore), the per-post access (public, members, paid with an unlock offer) and AI-agent flags, the Blog settings and last-30-day stats.
 It also **turns the automatic emails on or off** per workspace (new order, new student, weekly summary, order confirmation, study reminder…: `list_notification_settings`, `update_notification_setting`).
-It also lets you **draft the student emails** (order confirmation, enrollment, study reminder, course update, verify email, password reset): `list_notification_emails`, `get_notification_email_template`, `save_notification_email_draft`. The draft is never published by the agent; the operator reviews and publishes it in **Admin › Email › Notifications**.
+It also lets you **write and publish the student emails** (order confirmation, enrollment, study reminder, course update, verify email, password reset): `list_notification_emails`, `get_notification_email_template`, `save_notification_email_draft`, `publish_notification_email`. Save a draft first; publish it only after the operator agrees (`confirm=true`). The operator can also review and publish it in **Admin › Email › Notifications**.
 
 It does **NOT** handle: payment processing (beyond course price fields), issuing or revoking a single
 learner's certificate, user accounts, infrastructure, or anything outside the funnel/course admin domain. If
