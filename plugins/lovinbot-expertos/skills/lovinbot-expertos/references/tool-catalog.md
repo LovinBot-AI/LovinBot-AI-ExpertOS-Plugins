@@ -76,7 +76,7 @@ _Funnel campaigns: needs Funnels and Email._
 
 ## Discounts
 - `list_discounts(…)`, `get_discount(discount_id)` — includes scopes + default owners.
-- `create_discount(code, type, value, min_amount?, usage_limit?, scopes?, defaults?)`, `update_discount(discount_id, …)`.
+- `create_discount(code, discount_type, discount_value, starts_at?, ends_at?, max_redemptions?, is_active?, scopes?, defaults?)`, `update_discount(discount_id, …subset…)` — `discount_value` is a number >0: `percent` ≤100 with up to 2 decimals (e.g. `12.5`), `fixed` = whole VND amount (no decimals); responses return it as a JSON number. A partial update keeps the stored type/value pair valid (error otherwise).
 - `set_discount_scope(discount_id, scopes)` — replace the applicability whitelist; empty = global.
 - `set_discount_default(discount_id, owner_type, owner_id)` — auto-apply; must be within a non-empty scope (else error).
 - `unset_discount_default(discount_id, owner_type, owner_id)`.
