@@ -228,7 +228,9 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
 - **Zalo Automation reminders:** `zalo_connection_status` first; when it is not `connected`, tell the
   operator to log in to Zalo on their n8n (Admin › Zalo Automation) and stop. `list_zalo_groups`
   (`refresh_zalo_groups` if a group is missing) → `create_zalo_event(name, event_at, group_ids)` (event_at
-  is the workspace's local time `YYYY-MM-DDTHH:mm`; it creates 8 draft preset reminders with default texts) →
+  is the workspace's local time `YYYY-MM-DDTHH:mm`; by default it creates all 8 draft preset reminders with
+  default texts; pass `default_reminder_keys` to pick only some, or `[]` for none) → add a missing preset later
+  with `add_zalo_default_reminders(event_id, reminder_keys)` →
   edit texts with `update_zalo_reminder`, add extra times with `add_zalo_reminders` → show the
   operator the reminders → (on approval) `register_zalo_reminders(job_ids, confirm=true)`. Nothing reaches
   Zalo before that. A cancelled reminder is final (view or `delete_zalo_reminder` only); to send that

@@ -171,7 +171,8 @@ Needs the Zalo Automation app (which needs Sales). Times in arguments are the wo
 - `list_zalo_groups()` — cached groups (`group_id`, `name`, `member_count`); `refresh_zalo_groups()` reloads them from n8n (at most once every 30 s).
 - `list_zalo_events(status?, q?)` — newest first, with `reminder_counts` per status; `status` = `draft` | `scheduled` | `cancelled`.
 - `get_zalo_event(event_id)` — event + all reminders (`id`, `reminder_key`, `reminder_kind`, `send_at_utc`, `status`, `message`, `media_urls`, `error_message`).
-- `create_zalo_event(name, event_at, group_ids)` — creates 8 draft preset reminders (T-1d, T-12h, T-3h, T-1h, T-15m, T-5m, at time, T+5m) with default texts. Nothing is sent yet.
+- `create_zalo_event(name, event_at, group_ids, default_reminder_keys?)` — creates draft preset reminders with default texts. `default_reminder_keys` omitted = all 8 (`T_MINUS_1D`, `T_MINUS_12H`, `T_MINUS_3H`, `T_MINUS_1H`, `T_MINUS_15M`, `T_MINUS_5M`, `AT_TIME`, `T_PLUS_5M`); `[]` = none; a subset = only those. Presets already in the past are skipped. Nothing is sent yet.
+- `add_zalo_default_reminders(event_id, reminder_keys)` — adds missing preset drafts (1–8 keys). Per-key `{reminder_key, ok, error, job}`: `zalo_automation_reminder_exists` (that preset already has a non-cancelled reminder; a cancelled one does not block) or `zalo_automation_send_at_in_past`. A cancelled event is refused (`zalo_automation_event_cancelled`).
 - `update_zalo_event(event_id, name?, event_at?, group_ids?)` — a new `event_at` moves unsent preset reminders (scheduled ones are re-registered); returns `rescheduled` and `left_draft_past`.
 - `cancel_zalo_event(event_id, confirm)` ⚠ — cancels the event and every unsent reminder.
 - `delete_zalo_event(event_id, confirm)` ⚠ — permanent; refused while a reminder is scheduled (cancel first).
