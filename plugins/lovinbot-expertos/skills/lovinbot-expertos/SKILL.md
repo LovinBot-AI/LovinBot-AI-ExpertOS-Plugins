@@ -231,7 +231,8 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   is the workspace's local time `YYYY-MM-DDTHH:mm`; it creates 8 draft preset reminders with default texts) →
   edit texts with `update_zalo_reminder`, add extra times with `add_zalo_reminders` → show the
   operator the reminders → (on approval) `register_zalo_reminders(job_ids, confirm=true)`. Nothing reaches
-  Zalo before that. `send_zalo_reminder_now` and `send_zalo_test_message` post a real message right
+  Zalo before that. A cancelled reminder is final (view or `delete_zalo_reminder` only); to send that
+  text again, add a new reminder. `send_zalo_reminder_now` and `send_zalo_test_message` post a real message right
   away: confirm each one with the operator first. Texts may use `{{event_name}}`, `{{event_time}}`,
   `{{event_date}}`; images are media-library URLs (≤5). Returned times are UTC.
 - **Read-only reporting:** `get_funnel_analytics`, `funnel_orders_summary`,

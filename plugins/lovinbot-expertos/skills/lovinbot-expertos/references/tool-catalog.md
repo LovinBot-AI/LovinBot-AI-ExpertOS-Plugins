@@ -178,7 +178,8 @@ Needs the Zalo Automation app (which needs Sales). Times in arguments are the wo
 - `add_zalo_reminders(event_id, reminders)` — custom draft reminders `[{reminder_name, send_at, message, media_urls?}]`.
 - `update_zalo_reminder(job_id, message?, media_urls?, reminder_name?, send_at?)` — `reminder_name` / `send_at` for custom reminders only; a scheduled reminder whose time changes comes back as a replacement reminder with a new id.
 - `register_zalo_reminders(job_ids, confirm)` ⚠ — schedules draft/failed reminders for real sending; per-reminder `{id, ok, error}`.
-- `cancel_zalo_reminders(job_ids, confirm)` ⚠ — cancels draft/scheduled reminders; per-reminder `{id, ok, error}`.
+- `cancel_zalo_reminders(job_ids, confirm)` ⚠ — cancels draft/scheduled reminders; per-reminder `{id, ok, error}`. Cancelled is final for every reminder (preset or custom): it cannot be edited, scheduled or sent again (`zalo_automation_reminder_cancelled`); it can only be viewed or deleted.
+- `delete_zalo_reminder(job_id, confirm)` ⚠ — permanent; allowed for any cancelled reminder, or a custom draft/failed one. Scheduled and sent reminders cannot be deleted (cancel first).
 - `send_zalo_reminder_now(job_id, confirm, message?, media_urls?)` ⚠ — sends now to the event's groups; the old schedule is cancelled (no double send) and a new reminder is returned: check its `status` / `error_message`.
 - `send_zalo_test_message(event_id, group_id, message, media_urls?, confirm)` ⚠ — one real message to ONE group; reminders are not changed.
 - Errors end with `[code: …]` (e.g. `zalo_automation_not_connected`, `zalo_automation_n8n_unavailable`, `zalo_automation_job_in_flight`, `zalo_automation_refresh_cooldown`): explain them to the operator, never retry in a loop.
