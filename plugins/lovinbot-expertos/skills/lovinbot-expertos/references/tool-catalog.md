@@ -107,6 +107,18 @@ _Draft → publish, optimistic `version` (stale → `version_conflict`: re-read 
 - `discard_expert_profile_draft(version, confirm)` ⚠ — draft := published (or defaults).
 - `update_expert_profile_agent_settings(share?, include_credentials?, include_health_note?)` — live at once; what learners' AI agents may read.
 
+## Site Agent copy (core)
+_The text of the "ask the expert's Agent" blocks on the public site: Home Agent block, Home featured slide, the `/agent` page, the course-page Agent card. Live at once, no draft; reset = default copy, so no `confirm`. The per-lesson Agent tab is `agent_tab` on `update_lesson`, not here._
+- `get_agent_content()` — `{effective, overrides, tokens, limits, home_url, agent_url}`. `effective` = every field (default or customised) with text still holding `{name}`-style tokens: edit templates, never filled text. `overrides` = only what the owner changed (fresh site: `{version: 1}`); it is the shape `update_agent_content` takes.
+- `update_agent_content(patch)` — `patch` is merged into the stored overrides: objects merge key by key, a **list replaces the whole list** (send every item), `null` **resets** a field / list / section / whole case to the default. Same validation as the admin editor: a bad field fails with its path and nothing is saved.
+  - `home`: `eyebrow` ≤40, `title` ≤120, `desc` ≤300, `connect` ≤40, `input` ≤300, `turns` 1–5 × `{question ≤200, tool ≤120, toolResult ≤40, answer ≤600, source ≤120, chip? ≤60}`.
+  - `featured`: `title`, `desc`, `ctaConnect`, `ctaOpen`.
+  - `page`: `hero {eyebrow, title, lead, free, time, noInstall}`, `steps {eyebrow, title, zero|pick|link|try {title, text ≤300}}`, `tryQuestions` 1–5 × ≤200, `cases {title, lead, note, items}`, `faq {eyebrow, title, items 0–10 × {q ≤200, a ≤600}}` (empty `items` hides the FAQ).
+  - `page.cases.items` is keyed by case id; each takes `hidden` (true hides it), `title`, `turns` 1–3 and a `result` (no `kind` key, the kind is fixed): `case-lo-trinh` plan {title, `days` 7 × {day ≤40, morning, afternoon, evening ≤300}, `changedDay` (one of the days), `changedNote` ≤120}; `case-doi-cach-lam` swap {title, `items` 1–12 × {from, to, why ≤300, amount ≤40}, note}; `case-theo-doi-tien-do` chart {title, unit, `target` 1–999, `items` 7 × {day, value 0–999}}; `case-checklist-chuan-bi` checklist {title, `items` 1–12 × {group ≤120, text ≤300}}.
+  - `course`: `eyebrow`, `title`, `lead`, `connect`, `chip`, `turn {question, answer}`.
+  - Tokens: `{name}` (the expert's name) anywhere; `{agent}` only in `page.steps.link.text` / `page.steps.try.text`; `{lesson}`, `{course}` only in `course.turn.question` / `course.turn.answer`. Any other `{word}` is rejected. Whole document ≤ 32 KB.
+  - Examples: `{"home": {"title": "Hỏi {name} về yoga"}}` · `{"home": {"title": null}}` (reset) · `{"page": {"cases": {"items": {"case-lo-trinh": null}}}}` (reset one case).
+
 ## Reviews (core)
 _Live writes. Items: `id, target {type,id,title,url}, rating, body, photos, author {name, email}, reply, status, featured_position, helpful_count, created_at`._
 - `list_reviews(filter? 'all'|'no_reply'|'pinned'|'hidden', target_type? 'course', target_id?, page?, page_size? ≤50)` — also `total`, `counts`, `featured`.
