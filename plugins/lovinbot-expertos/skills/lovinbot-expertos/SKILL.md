@@ -145,6 +145,7 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   operator's language (Vietnamese for the public page).
 - **Quiz pass score:** a quiz lesson's `quiz.pass_score` (0-100, default 70) is the percent of graded
   questions a learner must get right; the learner sees "Đạt / Chưa đạt". `scale` questions are not graded.
+- **Lesson "Learn with AI Agent" tab:** every lesson has this tab on the learner page (on by default, built-in copy). `create_lesson` / `update_lesson` take `agent_tab` = `{enabled?, q_label?, q_help?, q_placeholder?, ask_default?, paste_help?}` to customise its question label, help, placeholder, the default question (used when the learner types nothing) and the paste hint (plain text, ≤200 / ≤300 chars; blank = default). `{"enabled": false}` hides it for that lesson; `{}` resets it. It replaces the whole `agent_tab` object and keeps other `metadata` keys. `update_course(course_id, lesson_agent_tab_enabled=false)` hides the tab in EVERY lesson of the course (`true` shows it again; each lesson's own settings are kept). Read both back from `metadata.agent_tab` (`get_curriculum` per lesson, `get_course` for the course switch).
 - **Course certificate:** get_course_certificate_settings → update_course_certificate_settings(course_id,
   enabled=true, rule?, min_quiz_score?, template?, lang?, signer_name?, signer_role?) — any subset, omitted
   fields keep their value. Off by default. A learner gets one certificate per course (code like
