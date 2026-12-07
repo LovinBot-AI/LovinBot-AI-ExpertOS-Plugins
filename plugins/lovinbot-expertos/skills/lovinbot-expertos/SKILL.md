@@ -158,6 +158,12 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   latest one. A section you send replaces the stored one, so copy it from the draft and change only
   the fields asked for. Write profile text in the operator's language (Vietnamese for the public page).
   Use the tools even when the operator pastes their site URL; do not open it in a browser.
+- **Edit the Agent copy of the site (Home Agent block, `/agent` page, course-page card):** get_agent_content →
+  update_agent_content(patch) with only the changed fields; keep the `{name}` token in the text instead of
+  the expert's real name. A list (`home.turns`, `page.faq.items`, a case's `days`/`items`) replaces the whole
+  list, so send every item; `null` resets a field, list or case to the default copy. Live at once, nothing to
+  publish. Show the operator `agent_url` / `home_url` afterwards. The per-lesson Agent tab is `agent_tab` on
+  `update_lesson`. Write the copy in the operator's language (Vietnamese for the public page).
 - **Cover photo / avatar (you crop, the server does not):** the page shows the cover at **21:8**
   (store 1680×640) and the avatar as a **1:1** circle (store 800×800). Check the source size
   (`list_media` items carry `width`/`height`). If it is not already the right ratio and you can run
