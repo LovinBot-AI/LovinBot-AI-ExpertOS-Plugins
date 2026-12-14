@@ -76,9 +76,9 @@ _Funnel campaigns: needs Funnels and Email._
 
 ## Discounts
 - `list_discounts(…)`, `get_discount(discount_id)` — includes scopes + default owners.
-- `create_discount(code, discount_type, discount_value, starts_at?, ends_at?, max_redemptions?, is_active?, scopes?, defaults?)`, `update_discount(discount_id, …subset…)` — `discount_value` is a number >0: `percent` ≤100 with up to 2 decimals (e.g. `12.5`), `fixed` = whole VND amount (no decimals); responses return it as a JSON number. A partial update keeps the stored type/value pair valid (error otherwise).
-- `set_discount_scope(discount_id, scopes)` — replace the applicability whitelist; empty = global.
-- `set_discount_default(discount_id, owner_type, owner_id)` — auto-apply; must be within a non-empty scope (else error).
+- `create_discount(code, discount_type, discount_value, starts_at?, ends_at?, max_redemptions?, is_active?, scopes?, defaults?)`, `update_discount(discount_id, …subset…)` — `discount_value` is a number >0: `percent` ≤100 with up to 2 decimals (e.g. `12.5`), `fixed` = whole VND amount (no decimals); responses return it as a JSON number. A partial update keeps the stored type/value pair valid (error otherwise). `defaults` = owners (funnel/course) to auto-apply the code on: ONE default per funnel/course, so the new code REPLACES that owner's current default; an owner outside this workspace is a 404 and nothing is created.
+- `set_discount_scope(discount_id, scopes)` — replace the applicability whitelist; empty = global; a scope owner outside this workspace is a 404.
+- `set_discount_default(discount_id, owner_type, owner_id)` — makes the code the auto-apply (default) code of that funnel/course. It REPLACES the owner's current default (one per funnel/course; the same code again = no-op). Must be within a non-empty scope (else error); an owner outside this workspace is a 404.
 - `unset_discount_default(discount_id, owner_type, owner_id)`.
 - `delete_discount(discount_id, confirm)` ⚠.
 
@@ -201,7 +201,7 @@ Grant tracking / audit:
   draft snapshot; use before publishing. Does not change publish status.
 
 ## Courses
-- `list_courses(status?, category_id?)`, `get_course(course_id)` (returns `includes` as `{icon, text}` objects, `outcomes`, `faqs`, `gallery_urls`, `sale_ends_at`, `sale_active`).
+- `list_courses(status?, category_id?)`, `get_course(course_id)` (returns `includes` as `{icon, text}` objects, `outcomes`, `faqs`, `gallery_urls`, `sale_ends_at`, `sale_active`, `auto_discount`). `auto_discount` = `{code, discount_type, discount_value, ends_at, final_price}`: the price after the course's auto-apply code, on top of the sale price (equals the checkout total when no other code is typed); `null` when no default code applies now (none set, inactive, expired, used up, Discounts app off, free course, or the course card routes to a funnel: the funnel checkout uses the funnel's own default). `list_courses` rows carry it too.
 - `create_course(title, level, slug?, category_id?, thumbnail_url?, description?, short_description?, …, sale_price?, discount_percent?)` — starts `draft`. To sell it, set it as a product's deliverable.
 - `update_course(course_id, …subset…, includes?, outcomes?, faqs?, gallery_urls?, sale_ends_at?, lesson_agent_tab_enabled?)` — does NOT change status; use `publish_course`/`set_course_status`. Expert-page content: `includes` = list of ≤10 `{icon, text}` (icon one of `check`, `circle-play`, `file-text`, `users`, `plug-zap`, `infinity`, `list-checks`, `crown`, `refresh-cw`, `headphones`; a plain string = `check` icon; text ≤160 chars), `outcomes` = list of ≤10 strings (≤160 chars each), `faqs` = list of ≤12 `{q (≤200), a (≤1000)}`, `gallery_urls` = ≤6 http(s) URLs, `sale_ends_at` = ISO datetime (requires `discount_percent>0` and `sale_price>0`; after it the course is charged `original_price`). Lists are trimmed, blanks dropped, `[]` clears; `discount_percent=0` clears `sale_ends_at`.
 - `delete_course(course_id, confirm, force?)` ⚠ — permanent. Blocked if learners are enrolled (`deliverable_has_learners` — archive instead, no override). Blocked while a published funnel sells it (`deliverable_on_sale`) unless `force=true`, which also switches those products to external.

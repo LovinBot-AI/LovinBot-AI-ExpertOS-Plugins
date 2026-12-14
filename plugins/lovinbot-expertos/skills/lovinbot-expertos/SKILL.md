@@ -124,6 +124,10 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
 
 - **Restrict a discount to specific pages:** `set_discount_scope(discount_id, scopes=[…])`
   — empty list = global. A default (auto-apply) owner must lie within a non-empty scope.
+- **Auto-apply code and share link:** a course or funnel has at most ONE auto-apply (default) code:
+  `set_discount_default` / `create_discount(defaults=…)` REPLACE the current one. Codes typed at checkout stack on
+  top of it (checkout takes one typed code). `get_course` / `list_courses` return `auto_discount.final_price`, the
+  price after the auto code. Share link that pre-fills a code: `/courses-page/<slug>?discount=CODE`.
 - **Build a landing:** create_funnel → create_section (×N) → update_landing_seo →
   get_landing_preview → (on approval) set_funnel_status('published', confirm=true).
 - **Guard rails (`force`):** deleting a course/pack someone owns is impossible (archive it); deleting one still on sale needs `force` and switches those products to external; a product used by funnels cannot be deleted. On a `[code: …]` tool error, explain it to the operator — never retry with `force=true` on your own.
