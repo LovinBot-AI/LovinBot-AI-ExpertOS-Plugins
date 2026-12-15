@@ -17,7 +17,9 @@ description: >-
   student to course", "enroll leads into course", "remove a student from course",
   "edit my expert profile / About page", "change the cover photo or avatar", "reply to
   this review", "pin the best reviews", "hide a review", "write / publish / schedule a blog
-  post", "hide or delete a blog post", "blog settings".
+  post", "hide or delete a blog post", "blog settings", "record a manual order / sale",
+  "the buyer paid by bank transfer, add the order", "give this product to a customer",
+  "list the course orders".
 ---
 
 # Funnel Config via MCP
@@ -33,7 +35,7 @@ landing sections, SEO, checkout/success config, variables, email templates, broa
 campaigns, discounts (incl. scope + defaults), media library, capture token, **lucky-draw
 events** (events, prizes, participants, live spin/winners, registration token), **gifts**
 (gift packages, auto-grant automations, one-off campaigns, grant tracking/resend),
-**read-only** leads / analytics / orders, unpublished landing preview, and **course
+**read-only** leads / analytics / orders (funnel + course orders), **manual orders** (record a sale or free grant by hand for a course or any product, preview first), unpublished landing preview, and **course
 authoring**: courses (CRUD) + categories, curriculum (sections + lessons), publish
 readiness + publish + status, **course certificates** (on/off, rule, template, language, signer), and **student enrollment** (list current students,
 bulk-enroll by email, enroll leads from funnels, soft-drop a student). It also handles **standalone skill packs**: create
@@ -60,7 +62,7 @@ called: `"<App> is off for this workspace. Turn it on in Admin › Apps."` Do no
 around it; tell the operator which app to turn on. Media, leads, skill packs, GitHub
 connection, **expert profile**, **review moderation** and **site homepage SEO** tools are core and always available. A tool follows the same
 app as the matching admin screen, so a module can span apps: course SEO needs Courses; funnel email
-templates and per-funnel analytics need Funnels; funnel orders need Sales; **blog tools need the Blog app**; **funnel broadcasts need
+templates and per-funnel analytics need Funnels; funnel orders, course orders and manual orders need Sales; **blog tools need the Blog app**; **funnel broadcasts need
 two apps, Funnels and Email** (both must be on; the refusal names the first one that is off). The tool
 list can change after the operator switches an app, so re-list tools instead of relying on a cached list.
 
@@ -113,7 +115,7 @@ Claude Code: `claude mcp add --transport http lovinbot-expertos https://<your-si
    `test_send_email`, `publish_course`, `set_course_status`, `publish_expert_profile`,
    `discard_expert_profile_draft`, `delete_review_reply`, `set_review_visibility('hidden')`,
    `delete_blog_post`, `enroll_course_students`, `enroll_course_leads`,
-   `unenroll_course_student`) require `confirm=true`. NEVER pass `confirm=true` until the
+   `unenroll_course_student`, `create_manual_order`) require `confirm=true`. NEVER pass `confirm=true` until the
    operator has clearly approved that specific action; describe the effect first and wait.
 
 ## Common tasks (use MCP Prompts when available)
@@ -228,8 +230,19 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   the post (a locked post gives them the teaser only); `agent_quote` lets them quote and link it;
   `external_ai` is for outside AI crawlers. `delete_blog_post` is a soft delete (`confirm=true`,
   undo with restore_blog_post); `set_blog_post_hidden` and `unpublish_blog_post` are reversible.
+- **Manual order (the buyer paid outside the checkout, or a free grant):** call `create_manual_order` WITHOUT
+  `confirm` first: it returns a preview (price, vouchers, warnings, a `blocked` issue if the confirm would fail,
+  and `idempotency_key` + `expected_final_amount` + `expected_status`) and writes nothing. Show the preview and
+  ask the operator; choose `status` with them (`paid` = access + receipt now, counted as revenue; `pending` = saved,
+  no access or email until the owner confirms in Admin › Orders; `sponsored` = free grant, not revenue). Only after
+  they approve, call it again with the same arguments and `confirm=true` plus the three values from the preview
+  (all required; a price or status that moved is refused, preview again). A retry with the same key returns the
+  same order (`replayed=true`). Voucher codes are strict (an invalid one blocks the order); an amount override needs a
+  note; ask before setting `acknowledge_owned=true` for a buyer who already owns it. Emails go out at once, a new
+  buyer always gets the account email with a temporary password (never shown to you). Check it later with
+  `list_course_orders` / `list_funnel_orders` (`source="manual"`) or `get_course_order` / `get_funnel_order`.
 - **Read-only reporting:** `get_funnel_analytics`, `funnel_orders_summary`,
-  `list_funnel_orders`, `list_leads` (never mutate during a report).
+  `list_funnel_orders`, `list_course_orders`, `list_leads` (never mutate during a report).
 - **Signup leads:** `list_leads` / `export_leads` default to `origin=funnel`. `origin=signup`
   (or `all`) also returns registered members with no purchase or enrolment (`has_account`,
   `email_verified`). Pass `origins` to the course-lead and gift audience tools only when the
