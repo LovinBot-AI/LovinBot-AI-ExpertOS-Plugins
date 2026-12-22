@@ -1,30 +1,22 @@
 ---
-name: funnel-mcp
+name: lovinbot-expertos
 description: >-
-  Configure marketing funnels AND courses conversationally through the Funnel Config MCP
-  server. Use this skill whenever the operator wants to build, edit, or inspect a funnel —
-  landing page sections, SEO, checkout/success copy, custom variables, email templates,
-  broadcast email campaigns, discount codes (and their applicability scope/defaults),
-  the media library, or to read leads, analytics, and orders — or a course — course
-  detail, categories, curriculum (sections/lessons, quizzes with a pass score), certificates,
-  and publish readiness + publish —
-  without clicking through the admin web UI. Also use it to preview an unpublished landing
-  page before publishing. Triggers include: "set up a funnel", "edit the landing", "change
-  the SEO", "create a discount code", "make this code only work on funnel X", "draft the
-  receipt email", "send a campaign to subscribers", "show me this funnel's
-  leads/analytics", "preview before publishing", "create a course", "add a lesson/section
-  to this course", "is this course ready to publish", "publish this course", "add a
-  student to course", "enroll leads into course", "remove a student from course",
-  "edit my expert profile / About page", "change the cover photo or avatar", "reply to
-  this review", "pin the best reviews", "hide a review", "write / publish / schedule a blog
-  post", "hide or delete a blog post", "blog settings", "record a manual order / sale",
-  "the buyer paid by bank transfer, add the order", "give this product to a customer",
-  "list the course orders".
+  Run a Lovinbot ExpertOS site conversationally through its MCP tools instead of the admin
+  UI. Use it to build, edit or inspect funnels (landing sections, SEO, checkout/success copy,
+  variables, email templates, broadcast campaigns, discount codes and their scope/defaults,
+  media, unpublished landing preview), read leads, analytics and orders, and author courses
+  (detail, categories, curriculum, quizzes, certificates, publish readiness, publish, enroll
+  or remove students). Also covers the expert profile / About page, reviews (reply, pin,
+  hide), blog posts (write, publish, schedule, hide) and manual orders or free grants.
+  Triggers: "set up a funnel", "edit the landing", "create a discount code", "send a
+  campaign", "show this funnel's leads", "create a course", "add a lesson", "publish this
+  course", "enroll leads into a course", "reply to this review", "write a blog post",
+  "record a manual order".
 ---
 
-# Funnel Config via MCP
+# Lovinbot ExpertOS via MCP
 
-Drive the full funnel admin surface by calling tools on the **Funnel Config** MCP server
+Drive the full funnel admin surface by calling tools on the **Lovinbot ExpertOS** MCP server
 (Streamable HTTP at `/api/v1/mcp`). Tools delegate to the same backend services as the
 admin web UI, so changes are real and immediately live where applicable.
 
