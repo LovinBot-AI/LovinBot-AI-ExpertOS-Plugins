@@ -34,7 +34,7 @@ This skill handles **funnel + product + course configuration**: products (CRUD),
 landing sections, SEO, checkout/success config, variables, email templates, broadcast
 campaigns, discounts (incl. scope + defaults), media library, capture token, **lucky-draw
 events** (events, prizes, participants, live spin/winners, registration token), **gifts**
-(gift packages, auto-grant automations, one-off campaigns, grant tracking/resend),
+(gift packages, auto-grant automations, one-off campaigns, direct grants, grant tracking/resend),
 **read-only** leads / analytics / orders (funnel + course orders), **manual orders** (record a sale or free grant by hand for a course or any product, preview first), unpublished landing preview, and **course
 authoring**: courses (CRUD) + categories, curriculum (sections + lessons), publish
 readiness + publish + status, **course certificates** (on/off, rule, template, language, signer), and **student enrollment** (list current students,
@@ -273,6 +273,9 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   note; ask before setting `acknowledge_owned=true` for a buyer who already owns it. Emails go out at once, a new
   buyer always gets the account email with a temporary password (never shown to you). Check it later with
   `list_course_orders` / `list_funnel_orders` (`source="manual"`) or `get_course_order` / `get_funnel_order`.
+- **Give a gift to people who already have an account:** `grant_gift_directly` through `run_sensitive` (by email list,
+  course or user). They get access at once and no email. Tell the operator which addresses came back in
+  `unknown_emails` and offer a gift campaign for those (a campaign creates the account and emails them).
 - **Read-only reporting:** `get_funnel_analytics`, `funnel_orders_summary`,
   `list_funnel_orders`, `list_course_orders`, `list_leads` (never mutate during a report).
 - **Email sending gate:** campaign and gift sends need a verified sending domain (Email → Sending); otherwise the tool returns code `email_sending_not_connected` (409). Tool errors end with `[code: …]`. Test sends can also return `recipient_suppressed` (422) or `daily_limit_reached` (429): explain them to the operator, never retry. Funnel transactional emails (receipts, login emails, funnel test sends) fall back to the platform sender.

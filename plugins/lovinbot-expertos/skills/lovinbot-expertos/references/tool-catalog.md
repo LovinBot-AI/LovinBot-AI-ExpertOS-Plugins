@@ -5,7 +5,7 @@ Tools grouped by concern; none is called directly: find it with `find_tools`, ru
 
 Tools of an app that is switched off in **Admin › Apps** (or paused because a required app is off) are hidden from `find_tools` and refused on call with `"<App> is off for this workspace. Turn it on in Admin › Apps."`. Core tools (media, leads, skill packs, GitHub installations, site homepage SEO) are always available. A tool needs the same app(s) as its admin screen: course SEO = Courses; funnel email templates and `get_funnel_analytics` = Funnels; orders (`funnel_orders_summary`, `list_funnel_orders`, `get_funnel_order`, `list_course_orders`, `get_course_order`) and `create_manual_order` = Sales; broadcasts = Funnels **and** Email (both must be on).
 
-**Plan limits.** Write tools can be refused by the workspace's plan. `[code: plan_limit_reached]` (409; `limit_key`, `limit`, `used`, `plan`) means a quota is full: `courses` (`publish_course`), `skill_packs` / `digital_products` (`create_product`, `update_product` deliverable), `funnels` (`set_funnel_status` to published), `members`, `paid_students` (`enroll_course_students`, `enroll_course_leads`, `create_manual_order`, `publish_course`), `campaign_emails_month` (`send_broadcast`, schedule, retry) and `storage_bytes` (`upload_media`). `[code: plan_feature_locked]` (403; `feature_key`, `required_plan`) means the plan lacks a feature: `private_repo` (`connect_skill_pack_repo`, `sync_skill_pack`), `sepay` (payment accounts, funnel payment pin), `studio_layout`. `[code: course_not_published]` (409) means a funnel or product would sell a draft course (`set_funnel_status`, `update_product`): publish the course first. An app locked by the plan is hidden and refused with `"<App> is not included in this workspace's plan."` (public pages and checkout keep running). Explain these to the operator (upgrade the plan or free a slot); never retry or work around them.
+**Plan limits.** Write tools can be refused by the workspace's plan. `[code: plan_limit_reached]` (409; `limit_key`, `limit`, `used`, `plan`) means a quota is full: `courses` (`publish_course`), `skill_packs` / `digital_products` (`create_product`, `update_product` deliverable), `funnels` (`set_funnel_status` to published), `members`, `paid_students` (`enroll_course_students`, `enroll_course_leads`, `create_manual_order`, `grant_gift_directly`, `publish_course`), `campaign_emails_month` (`send_broadcast`, schedule, retry) and `storage_bytes` (`upload_media`). `[code: plan_feature_locked]` (403; `feature_key`, `required_plan`) means the plan lacks a feature: `private_repo` (`connect_skill_pack_repo`, `sync_skill_pack`), `sepay` (payment accounts, funnel payment pin), `studio_layout`. `[code: course_not_published]` (409) means a funnel or product would sell a draft course (`set_funnel_status`, `update_product`): publish the course first. An app locked by the plan is hidden and refused with `"<App> is not included in this workspace's plan."` (public pages and checkout keep running). Explain these to the operator (upgrade the plan or free a slot); never retry or work around them.
 
 ## Products
 - `list_products(kind?)` — list with totals; `kind` = `course`|`skill_pack`|`external`. Each product: id, name, description, base_price, `deliverable` ({type, id, title, slug} or null), `kind`.
@@ -192,8 +192,8 @@ Needs the Zalo Automation app (which needs Sales). Times in arguments are the wo
 - Errors end with `[code: …]` (e.g. `zalo_automation_not_connected`, `zalo_automation_n8n_unavailable`, `zalo_automation_job_in_flight`, `zalo_automation_refresh_cooldown`): explain them to the operator, never retry in a loop.
 
 ## Gifts
-Gift packages (perks + external links) delivered two ways: **automations** (auto-grant on a
-funnel trigger) and **campaigns** (one-off send to a targeted audience). A grant ledger makes
+Gift packages (perks + external links) delivered three ways: **automations** (auto-grant on a
+funnel trigger), **campaigns** (one-off send to a targeted audience) and **direct grants** (existing accounts, no email). A grant ledger makes
 every delivery once-per-recipient; resends re-send the email only, never re-grant perks.
 Email gate: campaign, automation and gift delivery emails require a verified sending domain (Email → Sending). Without it these return code `email_sending_not_connected` (409): `send_gift_campaign`, `retry_gift_campaign`, `resend_gift_grant`, `bulk_retry_gift_grants`, `create_gift_automation` / `update_gift_automation` (only when the result is active), `test_send_gift_email`. A grant made while the domain is not verified keeps its perks; its email is `skipped` (`email_not_connected`) and is not auto-retried, so resend it once the domain is verified. `test_send_gift_email` can also return `[code: recipient_suppressed]` (422) or `[code: daily_limit_reached]` (429, platform daily cap). `test_send_gift_account_email` (login email) is not gated and falls back to the platform sender, but can return the same 422/429 codes.
 
@@ -218,9 +218,12 @@ Campaigns (mechanism 2) — lifecycle create → preview → confirm → send:
 - `cancel_gift_campaign(campaign_id)`, `retry_gift_campaign(campaign_id)`, `gift_campaign_stats(campaign_id, failed_page?, failed_size?)`.
 - `delete_gift_campaign(campaign_id)` ⚠.
 
+Direct grant (mechanism 3) — existing accounts only, right away, no recipient email:
+- `grant_gift_directly(gift_id, emails? | course_id? | user_ids?)` ⚠ — exactly one recipient source; `course_id` = everyone with access to that course now. Never creates accounts: addresses without one come back in `unknown_emails`; offer a gift campaign for them. People who already have the gift are skipped. Priced courses in the gift count toward `paid_students`. Max 500 people per call: `remaining` > 0 → call again with the same arguments. Returns `{granted, already_granted, failed, not_found, unknown_emails, remaining}`. Errors: `gift_archived`, `gift_nothing_to_grant` (409).
+
 Grant tracking / audit:
-- `list_gift_grants(page?, size?, gift_id?, funnel_id?, source_type?, email_status?, email?, content?, new_account_created?, date_from?, date_to?)`, `gift_grant_stats(…same filters…)`, `gift_grant_detail(grant_id)`.
-- `resend_gift_grant(grant_id)`, `bulk_retry_gift_grants(…filters…)` — re-send failed emails only.
+- `list_gift_grants(page?, size?, gift_id?, funnel_id?, source_type?, email_status?, email?, content?, new_account_created?, date_from?, date_to?)`, `gift_grant_stats(…same filters…)`, `gift_grant_detail(grant_id)`. `source_type` = `auto` | `campaign` | `manual` (direct grant); `email_status` = `sent` | `pending` | `failed` | `skipped`.
+- `resend_gift_grant(grant_id)`, `bulk_retry_gift_grants(…filters…)` — re-send failed emails only. A gift granted without an email cannot be resent (`[code: gift_grant_has_no_email]`, 409).
 
 ## Preview
 - `get_landing_preview(funnel_id)` — returns the admin `preview_url` (open in browser) and a
