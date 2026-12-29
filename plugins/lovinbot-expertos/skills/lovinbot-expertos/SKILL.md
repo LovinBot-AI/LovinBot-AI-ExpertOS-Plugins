@@ -150,6 +150,9 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   price after the auto code. Share link that pre-fills a code: `/courses-page/<slug>?discount=CODE`.
 - **Build a landing:** create_funnel → create_section (×N) → update_landing_seo →
   get_landing_preview → (on approval) set_funnel_status('published').
+- **Show a workshop on the Home page:** get_home_events → update_funnel(event_at, event_duration_hours, thumbnail_url) for
+  what is missing → set_funnel_status('published') if draft → update_home_events (add the id to `funnel_ids`, keeping the current ones, or
+  `mode="upcoming"`) → show the operator `showing_now` and `home_url`. Times are Vietnam time.
 - **Guard rails (`force`):** deleting a course/pack someone owns is impossible (archive it); deleting one still on sale needs `force` and switches those products to external; a product used by funnels cannot be deleted. On a `[code: …]` tool error, explain it to the operator — never retry with `force=true` on your own.
 - **Build a course:** create_course → create_course_section/create_lesson (×N) →
   get_course_publish_readiness → (on approval) publish_course. Publish is
