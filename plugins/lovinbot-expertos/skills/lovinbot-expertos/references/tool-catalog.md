@@ -15,11 +15,15 @@ Tools of an app that is switched off in **Admin › Apps** (or paused because a 
 - `delete_product(product_id)` ⚠ — permanent; its course / pack is kept. Blocked (`product_has_funnels`) while any funnel uses it.
 
 ## Funnels
-- `list_funnels(product_id?, status?)` — short rows with totals; config, variables and tracking are in `get_funnel`.
+- `list_funnels(product_id?, status?)` — short rows with totals, `thumbnail_url`, `event_at` and `event_duration_hours`; config, variables and tracking are in `get_funnel`.
 - `get_funnel(funnel_id)` — full funnel incl. checkout/success config + variables.
-- `create_funnel(product_id, title, slug, zalo_link?)` — starts `draft`.
-- `update_funnel(funnel_id, title?, slug?, zalo_link?, checkout_config?, success_config?, variables?, variables_meta?)` — refreshes landing cache. `checkout_config` is replaced whole (read `get_funnel` first): `template` (`split-hero`|`header-band`|`order-sidebar`), `section_max_width` (880|1024|1200), `headline`, `message`, `custom_html`, `use_custom_html` (bool — off keeps the HTML but shows headline/message), `pay_minutes` (15|30|60, default 15).
-- `clone_funnel_tool(funnel_id, slug, title?)` — deep copy into a new draft funnel.
+- `create_funnel(product_id, title, slug, zalo_link?, thumbnail_url?, event_at?, event_duration_hours?)` — starts `draft`. Card and event fields: see `update_funnel`.
+- `update_funnel(funnel_id, title?, slug?, zalo_link?, checkout_config?, success_config?, variables?, variables_meta?, thumbnail_url?, event_at?, event_duration_hours?)` — refreshes landing cache. `checkout_config` is replaced whole (read `get_funnel` first): `template` (`split-hero`|`header-band`|`order-sidebar`), `section_max_width` (880|1024|1200), `headline`, `message`, `custom_html`, `use_custom_html` (bool — off keeps the HTML but shows headline/message), `pay_minutes` (15|30|60, default 15).
+  - `thumbnail_url`: 16:9 image of the funnel's card on Home (1280×720, at least 640×360); `""` clears it. Without one the card uses the landing's SEO `og_image_url`, else a text cover. Own image → `open_media_uploader(purpose="banner")`.
+  - `event_at`: start of the workshop / live event, `YYYY-MM-DDTHH:MM` in Vietnam time or ISO with an offset; `""` clears it. A funnel with `event_at` is an event. `event_duration_hours`: whole hours 1–72, default 5; the Home card leaves when the event ends.
+- `get_home_events()` — events section of the Home page: `{settings: {mode, window_days, funnel_ids}, showing_now, home_url, funnels}`. `showing_now` = the cards visitors see (`event_at`, `cover_url`, `price`, `final_price` after the auto-apply code); `funnels` = every non-archived funnel to pick from, with `thumbnail_url` and `seo_image_url`.
+- `update_home_events(mode?, window_days?, funnel_ids?)` — live at once; send only what changes. `mode`: `selected` (only `funnel_ids`) | `upcoming` (every published funnel starting within `window_days`, 7|30). `funnel_ids` replaces the whole list (`[]` = none; unknown or archived id = error). Drafts show once published; nothing to show = the section is hidden. Moving or hiding the section itself: Home customize panel, no tool.
+- `clone_funnel_tool(funnel_id, slug, title?)` — deep copy into a new draft funnel (keeps the thumbnail and event length, not `event_at`).
 - `set_funnel_status(funnel_id, status)` ⚠ — publish/unpublish.
 - `delete_funnel(funnel_id)` ⚠ — permanent.
 
