@@ -170,8 +170,8 @@ The server also exposes workflow **prompts** — prefer them for multi-step jobs
   countdown disappears). A list replaces the stored one and `[]` clears it; to remove `sale_ends_at`
   set `discount_percent=0`. `get_course` returns all of them plus `sale_active`. Write the text in the
   operator's language (Vietnamese for the public page).
-- **Invite-only course (internal, not for sale):** `update_course(course_id, invite_only=true)` keeps the price
-  but blocks every self-purchase / self-enrol (409 `course_invite_only`); learners get in only via admin add, gifts
+- **Invite-only course (internal, not for sale):** `update_course(course_id, invite_only=true)` keeps the saved price
+  (the site shows the list price struck and "Miễn phí", and the course's discount codes are paused, not removed) but blocks every self-purchase / self-enrol (409 `course_invite_only`); learners get in only via admin add, gifts
   or `enroll_course_leads`. `invite_only=false` sells it again. Toggling never changes existing enrollments;
   pending orders still complete. `get_course` returns `invite_only`.
 - **Quiz pass score:** a quiz lesson's `quiz.pass_score` (0-100, default 70) is the percent of graded
